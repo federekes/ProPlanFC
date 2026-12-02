@@ -913,7 +913,7 @@ if (document.addEventListener) document.addEventListener('play', e => {
 const videoFor = m => VIDEOS.find(v => m.t && v.tour === m.t.s && v.rival === m.r && (!v.d || v.d === m.d));
 const BONE = '<svg viewBox="0 0 40 16"><path d="M9 4.2a3.4 3.4 0 10-4.6 4.6A3.4 3.4 0 109 11.8h22a3.4 3.4 0 104.6-4.6 3.4 3.4 0 10-4.6-4.6H9z" fill="#F1E9D6"/></svg>';
 const SITE_URL = 'https://federekes.github.io/ProPlanFC/';
-const vlink = v => `${SITE_URL}#v-${v.id}`;
+const vlink = v => `${SITE_URL}v/${v.id}.html`;
 function toast(msg) { const t = $('#toast'); if (!t) return; t.textContent = msg; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => t.hidden = true, 2200); }
 async function copyText(txt) {
   try { await navigator.clipboard.writeText(txt); return true; } catch (e) {}
