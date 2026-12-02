@@ -1487,6 +1487,23 @@ $('#lb').addEventListener('click', e => { if (e.target === $('#lb')) $('#lb').cl
 document.addEventListener('play', e => { const v = e.target; if (v.tagName === 'VIDEO' && +v.dataset.start && !v.dataset.started) { v.dataset.started = '1'; v.currentTime = +v.dataset.start; } }, true);
 window.addEventListener('hashchange', route);
 route();
+/* Reproducciones públicas de cada video (contador abacus, una por video en cada visita). */
+(function () {
+  const API = 'https://abacus.jasoncameron.dev', NS = 'federekes-proplanfc', key = id => 'v-' + String(id).slice(0, 60);
+  const show = (id, n) => { if (typeof n !== 'number' || n < 1) return; document.querySelectorAll(`.vcard[data-vid="${CSS.escape(id)}"] .vc-b > .note`).forEach(el => {
+    let b = el.querySelector('.vc-n'); if (!b) { b = document.createElement('span'); b.className = 'vc-n'; el.appendChild(b); }
+    b.textContent = ` · ▶ ${n.toLocaleString('es-UY')} ${n === 1 ? 'reproducción' : 'reproducciones'}`; }); };
+  const cache = {};
+  const get = id => { if (id in cache) return show(id, cache[id]); cache[id] = null;
+    fetch(`${API}/get/${NS}/${key(id)}`).then(r => r.ok ? r.json() : null).then(j => { if (j && typeof j.value === 'number') { cache[id] = j.value; show(id, j.value); } }).catch(() => {}); };
+  const vcHit = id => fetch(`${API}/hit/${NS}/${key(id)}`).then(r => r.ok ? r.json() : null).then(j => { if (j && typeof j.value === 'number') { cache[id] = j.value; show(id, j.value); } }).catch(() => {});
+  const done = new Set();
+  document.addEventListener('play', e => { const v = e.target; if (!v || v.tagName !== 'VIDEO') return; const c = v.closest('[data-vid]'); if (!c) return;
+    const id = c.dataset.vid; if (done.has(id)) return; done.add(id); let adm = false; try { adm = localStorage.getItem('pp-admin') === '1'; } catch (er) {} if (!adm) vcHit(id); }, true);
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); get(e.target.dataset.vid); } }), {rootMargin: '200px'}) : null;
+  const scan = () => document.querySelectorAll('.vcard[data-vid]:not([data-vcn])').forEach(c => { c.dataset.vcn = '1'; if (io) io.observe(c); else get(c.dataset.vid); });
+  let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(scan, 150); }).observe(document.body, {childList: true, subtree: true}); scan();
+})();
 (function () {
   const ns = 'federekes-proplanfc', key = 'visitas';
   let seen = false; try { seen = sessionStorage.getItem('pp-visit') === '1'; } catch (e) {}
@@ -1571,6 +1588,9 @@ const panel = async () => {
     const graf = (pref, color) => { const vals = dias.slice(16).map(d => suma(pref, [d])), max = Math.max(1, ...vals);
       return `<div style="display:flex;align-items:flex-end;gap:5px;height:190px;border-bottom:1px solid var(--line)">${vals.map((v, i) => { const d = dias[16 + i]; return `<div title="${d}: ${v}" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%"><span style="font-weight:700;font-size:13px">${v || ''}</span><div style="width:100%;height:${Math.round(v / max * 150)}px;min-height:2px;border-radius:3px 3px 0 0;background:${d === hoy ? 'var(--gold)' : color}"></div><span style="font-size:11px;color:var(--muted)">${d.slice(8)}/${d.slice(5, 7)}</span></div>`; }).join('')}</div>`; };
     const filas = (g, nom) => g.map(([k, x]) => [nom(k), x.h, x.s, x.m]);
+    const totV = {}; (await getDocs(collection(db, COL))).forEach(d => { const c = d.id.slice(11); if (c.startsWith('p-')) totV[c.slice(2)] = (totV[c.slice(2)] || 0) + (d.data().n || 0); });
+    const gv = Object.fromEntries(grupo('p-'));
+    const filasV = Object.entries(totV).sort((a, b) => b[1] - a[1]).map(([k, t]) => { const x = gv[k] || {h: 0, s: 0, m: 0}; return [nomVid(k), x.h, x.s, x.m, t]; });
     pantalla(`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
         ${tarjeta(suma('sesiones', [hoy]), 'Personas hoy', 'var(--crest-ink)')}${tarjeta(suma('sesiones', d7), 'Personas · 7 días')}${tarjeta(suma('sesiones', dias), 'Personas · 30 días')}
         ${tarjeta(suma('s-', [hoy]), 'Páginas vistas hoy', 'var(--crest-ink)')}${tarjeta(suma('s-', d7), 'Páginas vistas · 7 días')}
@@ -1578,7 +1598,7 @@ const panel = async () => {
         ${tarjeta(suma('n-', d7), 'Notas leídas · 7 días')}${tarjeta(suma('c-', dias), 'Notas compartidas · 30 días')}</div>
       ${caja('Personas por día · últimas 2 semanas', graf('sesiones', 'var(--crest)'), 'Cuenta una vez cada visita a la web (si alguien entra dos veces en el día, cuenta dos). Sin cookies.')}
       ${caja('Videos reproducidos por día', graf('p-', 'var(--win)'), 'Cuenta cada video que se le da play (una vez por video en cada visita).')}
-      ${caja('Videos más vistos', tabla(['Video', 'Hoy', '7 días', '30 días'], filas(grupo('p-'), nomVid)))}
+      ${caja('Videos más vistos', tabla(['Video', 'Hoy', '7 días', '30 días', 'Total'], filasV), 'Total: desde que empezó a contar el panel.')}
       ${caja('Secciones más visitadas', tabla(['Sección', 'Hoy', '7 días', '30 días'], filas(grupo('s-'), nomSec)))}
       ${caja('Notas más leídas', tabla(['Nota', 'Hoy', '7 días', '30 días'], filas(grupo('n-'), nomNota)))}
       ${caja('Notas compartidas', tabla(['Nota', 'Hoy', '7 días', '30 días'], filas(grupo('c-'), nomNota)), 'Veces que tocaron «Compartir nota».')}
