@@ -1127,14 +1127,14 @@ function viewFotos() {
 }
 let VYEAR = null;
 function viewVideos() {
-  const tours = [...new Set(VIDEOS.map(v => v.tour))].map(k => TORS.find(t => t.s === k)).filter(Boolean);
+  const tours = [...new Set(VIDEOS.map(v => v.tour))].reverse().map(k => TORS.find(t => t.s === k)).filter(Boolean);
   const years = [...new Set(tours.map(t => t.y))].sort((a, b) => b - a);
   if (VYEAR === null || (typeof VYEAR === 'number' && !years.includes(VYEAR))) VYEAR = years[0];
   const entr = VIDEOS.filter(v => v.group === 'Entrenamientos'), entrev = VIDEOS.filter(v => v.group === 'Entrevistas');
   const chips = (where) => `<div class="tabs vyears" role="tablist" aria-label="Elegir año${where ? ' ' + where : ''}">${years.map(y => `<button class="tab" role="tab" data-vyear="${y}" aria-selected="${VYEAR === y}">${y}</button>`).join('')}${entr.length ? `<button class="tab" role="tab" data-vyear="entr" aria-selected="${VYEAR === 'entr'}">Entrenamientos</button>` : ''}<button class="tab" role="tab" data-vyear="entrev" aria-selected="${VYEAR === 'entrev'}">Entrevistas</button></div>`;
   let body = '';
   if (typeof VYEAR === 'number') {
-    body = tours.filter(t => t.y === VYEAR).map(t => { const vs = VIDEOS.filter(v => v.tour === t.s);
+    body = tours.filter(t => t.y === VYEAR).map(t => { const vs = VIDEOS.filter(v => v.tour === t.s).reverse();
       return `<div class="vgroup"><div class="fg-h"><div><h3>${esc(t.k)}</h3><p class="note" style="margin:4px 0 12px">${vs.length} video${vs.length > 1 ? 's' : ''} · ${t.pos === 'Campeón' ? 'Campeón' : t.pos === 'Vice' ? 'Vicecampeón' : esc(t.pos)}</p></div><a class="fg-link" href="#a${t.y}">Ver campeonato ›</a></div>
         <div class="vgrid">${vs.map(v => videoCard(v, 0)).join('')}</div></div>`; }).join('');
   } else if (VYEAR === 'entr') {
