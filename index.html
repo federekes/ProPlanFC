@@ -669,6 +669,12 @@ function drawLB() {
     <button class="lbn prev" data-lbstep="-1" aria-label="Anterior">‹</button><button class="lbn next" data-lbstep="1" aria-label="Siguiente">›</button>`;
 }
 const VIDEOS = [
+  {id: 'tri26-arenga-belo', tour: 'Cl 26', rival: 'Leicester FC', d: '07/12/2026', ord: 0, title: 'La arenga de Belo antes de la final', sub: 'Final Anual 2026 · Todo Pelota',
+   src: 'videos/tri26-arenga-belo.mp4', poster: 'videos/tri26-arenga-belo.jpg', dur: '2:38',
+   chapters: [[0, 'La arenga']], credit: 'Programa Todo Pelota'},
+  {id: 'tri26-festejo', tour: 'Cl 26', rival: 'Leicester FC', d: '07/12/2026', ord: 1, title: 'Pro-Plan 1-0 Leicester: el festejo del Tri', sub: 'Final Anual 2026',
+   src: 'videos/tri26-festejo.mp4', poster: 'videos/tri26-festejo.jpg', dur: '0:30',
+   chapters: [[0, 'El festejo en la cancha']], credit: 'Video de la tribuna de Pro-Plan'},
   {id: 'cp26-finisterre-portada', tour: 'Cl 26', rival: 'Finisterre FC', d: '23/11/2026', ord: 1, title: 'La jerarquía del Bolsa trajo otra copa', sub: 'Clausura 2026 · Definición Copa de Plata',
    src: 'videos/cp26-finisterre-portada.mp4', poster: 'videos/cp26-finisterre-portada.jpg', dur: '0:08',
    chapters: [[0, 'La portada']], credit: 'Gentileza: Punta Sport TV'},
@@ -1196,7 +1202,7 @@ function ultResHTML() {
     <div class="prox-i num"><span>${fmtD(m.d)}</span>${m.can ? `<span>${esc(m.can)}</span>` : ''}</div>
     ${goles ? `<p class="gl">Goles: ${esc(goles)}</p>` : ''}
     ${NOTAS[m.d] ? `<h3 class="ur-t">${esc(NOTAS[m.d].t)}</h3>${NOTAS[m.d].st ? `<p class="ur-st">${esc(NOTAS[m.d].st)}</p>` : ''}${NOTAS[m.d].b.map(x => `<p class="ur-p">${esc(x)}</p>`).join('')}` : ''}
-    ${(() => { if (!v) return ''; const na = NEWS30().find(a => a.slug && a.art && a.art.some(x => x.video === v.id));
+    ${(() => { if (!v) return ''; const na = NEWS30().find(a => a.slug && a.art && a.art.some(x => x.video === v.id || x.mp4 === v.src));
       return na ? `<a class="tag" href="#nota-${na.slug}" style="display:inline-block;margin-top:10px;font-size:15px;padding:8px 14px">▶ Ver video</a>` : videoCard(v); })()}</div>`;
 }
 function NEWS30() { return [
