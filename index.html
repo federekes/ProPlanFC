@@ -544,9 +544,9 @@ function crestSVG({third = false, detail = true, old = false} = {}) {
   const lines = [-1, 1].map(sx => { const dx = sx*32, dy = -26.2; return `<line x1="${-dx*3}" y1="${51 - dy*3}" x2="${dx*3}" y2="${51 + dy*3}"/>`; }).join('');
   const bone = detail ? `<g fill="${C.bone}"><rect x="-11.6" y="48.1" width="23.2" height="5.8" rx="2.9"/>${[-1,1].map(sx => [-1,1].map(sy => `<circle cx="${sx*11.6}" cy="${51 + sy*3.19}" r="3.48"/>`).join('')).join('')}</g>
     <g fill="${C.txt}" font-family="${C.font}" font-weight="${C.fw}" font-size="16.5" text-anchor="middle"><text x="0" y="31.5">F</text><text x="-25.2" y="57">P</text><text x="25.2" y="57">P</text><text x="0" y="82.5">C</text></g>` : '';
-  const stars = old ? '' : `<polygon fill="#E2B044" points="${starPts(-16, -12, 10)}"/><polygon fill="#E2B044" points="${starPts(16, -12, 10)}"/>` +
-    (third ? `<polygon fill="none" stroke="#E2B044" stroke-width="1.2" stroke-dasharray="2.2 1.8" points="${starPts(0, -30, 10)}"/>` : '');
-  return `<svg viewBox="-46 ${third ? -43 : old ? -4 : -25} 92 ${third ? 145 : old ? 106 : 127}" role="img" aria-label="Escudo de Pro-Plan FC"><defs><clipPath id="${id}"><path d="${shieldD(.935)}"/></clipPath></defs>
+  // tres estrellas: la del medio más arriba, las de los costados más bajas
+  const stars = old ? '' : [[-25, -9, 10.5], [0, -22, 11], [25, -9, 10.5]].map(([x, y, r]) => `<polygon fill="#E2B044" points="${starPts(x, y, r)}"/>`).join('');
+  return `<svg viewBox="-46 ${old ? -4 : -36} 92 ${old ? 106 : 138}" role="img" aria-label="Escudo de Pro-Plan FC"><defs><clipPath id="${id}"><path d="${shieldD(.935)}"/></clipPath></defs>
     <path d="${shieldD(1)}" fill="${C.rim}"/><path d="${shieldD(.935)}" fill="${C.fill}"/>
     <g clip-path="url(#${id})" stroke="${C.cross}" stroke-width="4.5">${lines}</g>${bone}${stars}</svg>`;
 }
