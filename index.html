@@ -669,6 +669,9 @@ function drawLB() {
     <button class="lbn prev" data-lbstep="-1" aria-label="Anterior">‹</button><button class="lbn next" data-lbstep="1" aria-label="Siguiente">›</button>`;
 }
 const VIDEOS = [
+  {id: 'homenaje-berto', group: 'Homenajes', d: '22/12/2026', title: 'Homenaje al Capitão: Pablo «Brasil» Berto', sub: 'Sus goles, sus números y sus copas',
+   src: 'videos/homenaje-berto.mp4', poster: 'videos/homenaje-berto.jpg', dur: '4:12',
+   chapters: [[0, 'Presentación y números'], [21, 'Hat trick a Chacarita (2020)'], [87, 'Gol a Unión (2020)'], [111, 'Gol a Funebrero (2023)'], [147, 'Gol a Ebrios City (2023)'], [167, 'Gol a Tijera (2023)'], [201, 'Gol a Olympique (2026)'], [218, 'Las copas del Capitão'], [239, 'Obrigado, Capitão']], credit: 'Videos: Punta Sport TV · Edición: Pro-Plan FC'},
   {id: 'tri26-arenga-belo', tour: 'Cl 26', rival: 'Leicester FC', d: '07/12/2026', ord: 0, title: 'La arenga de Belo antes de la final', sub: 'Final Anual 2026 · Todo Pelota',
    src: 'videos/tri26-arenga-belo.mp4', poster: 'videos/tri26-arenga-belo.jpg', dur: '2:38',
    chapters: [[0, 'La arenga']], credit: 'Programa Todo Pelota'},
@@ -1130,19 +1133,21 @@ function viewVideos() {
   const tours = [...new Set(VIDEOS.map(v => v.tour))].reverse().map(k => TORS.find(t => t.s === k)).filter(Boolean);
   const years = [...new Set(tours.map(t => t.y))].sort((a, b) => b - a);
   if (VYEAR === null || (typeof VYEAR === 'number' && !years.includes(VYEAR))) VYEAR = years[0];
-  const entr = VIDEOS.filter(v => v.group === 'Entrenamientos'), entrev = VIDEOS.filter(v => v.group === 'Entrevistas');
-  const chips = (where) => `<div class="tabs vyears" role="tablist" aria-label="Elegir año${where ? ' ' + where : ''}">${years.map(y => `<button class="tab" role="tab" data-vyear="${y}" aria-selected="${VYEAR === y}">${y}</button>`).join('')}${entr.length ? `<button class="tab" role="tab" data-vyear="entr" aria-selected="${VYEAR === 'entr'}">Entrenamientos</button>` : ''}<button class="tab" role="tab" data-vyear="entrev" aria-selected="${VYEAR === 'entrev'}">Entrevistas</button></div>`;
+  const entr = VIDEOS.filter(v => v.group === 'Entrenamientos'), entrev = VIDEOS.filter(v => v.group === 'Entrevistas'); const hom = VIDEOS.filter(v => v.group === 'Homenajes');
+  const chips = (where) => `<div class="tabs vyears" role="tablist" aria-label="Elegir año${where ? ' ' + where : ''}">${years.map(y => `<button class="tab" role="tab" data-vyear="${y}" aria-selected="${VYEAR === y}">${y}</button>`).join('')}${hom.length ? `<button class="tab" role="tab" data-vyear="hom" aria-selected="${VYEAR === 'hom'}">Homenajes</button>` : ''}${entr.length ? `<button class="tab" role="tab" data-vyear="entr" aria-selected="${VYEAR === 'entr'}">Entrenamientos</button>` : ''}<button class="tab" role="tab" data-vyear="entrev" aria-selected="${VYEAR === 'entrev'}">Entrevistas</button></div>`;
   let body = '';
   if (typeof VYEAR === 'number') {
     body = tours.filter(t => t.y === VYEAR).map(t => { const vs = VIDEOS.filter(v => v.tour === t.s).reverse();
       return `<div class="vgroup"><div class="fg-h"><div><h3>${esc(t.k)}</h3><p class="note" style="margin:4px 0 12px">${vs.length} video${vs.length > 1 ? 's' : ''} · ${t.pos === 'Campeón' ? 'Campeón' : t.pos === 'Vice' ? 'Vicecampeón' : esc(t.pos)}</p></div><a class="fg-link" href="#a${t.y}">Ver campeonato ›</a></div>
         <div class="vgrid">${vs.map(v => videoCard(v, 0)).join('')}</div></div>`; }).join('');
+  } else if (VYEAR === 'hom') {
+    body = `<div class="vgroup"><h3>Homenajes</h3><p class="note" style="margin:4px 0 12px">Videos en honor a los grandes de Pro-Plan.</p><div class="vgrid">${hom.map(v => videoCard(v, 0)).join('')}</div></div>`;
   } else if (VYEAR === 'entr') {
     body = `<div class="vgroup"><h3>Entrenamientos</h3><p class="note" style="margin:4px 0 12px">Prácticas y pretemporadas del equipo.</p><div class="vgrid">${entr.map(v => videoCard(v, 0)).join('')}</div></div>`;
   } else {
     body = `<div class="vgroup"><h3>Entrevistas</h3>${entrev.length ? `<div class="vgrid">${entrev.map(v => videoCard(v, 0)).join('')}</div>` : `<p class="note" style="margin:4px 0 12px">Próximamente.</p>`}</div>`;
   }
-  const label = typeof VYEAR === 'number' ? String(VYEAR) : VYEAR === 'entr' ? 'Entrenamientos' : 'Entrevistas';
+  const label = typeof VYEAR === 'number' ? String(VYEAR) : VYEAR === 'hom' ? 'Homenajes' : VYEAR === 'entr' ? 'Entrenamientos' : 'Entrevistas';
   return `<section class="wrap"><div class="sec-head"><span class="eyebrow">Videos</span><h2>El archivo</h2><p class="lead">Resúmenes y entrevistas de Punta Sport TV. Elegí un año.</p></div>
     ${chips('')}
     <div id="vbody">${body}</div>
@@ -1206,6 +1211,15 @@ function ultResHTML() {
       return na ? `<a class="tag" href="#nota-${na.slug}" style="display:inline-block;margin-top:10px;font-size:15px;padding:8px 14px">▶ Ver video</a>` : videoCard(v); })()}</div>`;
 }
 function NEWS30() { return [
+    {ds: '22/12/2026', d: fmtD('22/12/2026'), slug: 'homenaje-al-capitao-pablo-berto', imgSrc: 'videos/homenaje-berto.jpg', video: true, t: "Homenaje al Capitão: Pablo «Brasil» Berto", st: "81 goles, 144 partidos y tres estrellas", b: "Pro-Plan le dedicó un video homenaje a su capitán, Pablo «Brasil» Berto: sus goles, sus números y las copas que levantó con la 10 en la espalda.", link: '#noticias', art: [
+      {p: "Pro-Plan le dedicó un video homenaje a su capitán, Pablo «Brasil» Berto. Están sus goles, sus números y las copas que levantó con la 10 en la espalda."},
+      {video: 'homenaje-berto'},
+      {p: "Berto jugó los 14 campeonatos de Pro-Plan desde 2020: 144 partidos y 81 goles. Es el segundo goleador histórico del club, detrás de Nano Pintos, y el tercero con más partidos."},
+      {p: "Arrancó a lo grande: en el primer partido de la historia, el 20 de julio de 2020 contra Los Gatos (3-3), ya hizo dos goles. Ese año terminó con 26, y en el Clausura 2020 metió 16 en 14 partidos."},
+      {p: "Tiene tres hat tricks (Los Gatos en 2020 y Chacarita en 2020 y 2022), quince dobletes, y una víctima favorita: Chacarita, con 13 goles."},
+      {p: "Y como buen capitán, estuvo en las tres estrellas: campeón uruguayo en 2023, 2024 y 2026, además del Clausura 2024, el Clausura 2026 y la Copa de Plata 2026."},
+      {p: "Obrigado, Capitão."},
+      ]},
     {ds: '08/12/2026', d: fmtD('08/12/2026'), slug: 'proplan-tricampeon-uruguayo', top: true, imgSrc: 'fotos/tri26-plantel.jpg', video: true, t: "¡Proplan tricampeón uruguayo!", st: "El capitão cumplió la promesa", b: "Somos tricampeones. Ayer ganamos 1 a 0 la final definitiva 2026 contra Leicester. Hicimos un partido perfecto.", link: '#noticias', art: [
       {p: "Somos tricampeones."},
       {p: "Ayer ganamos 1 a 0 la final definitiva 2026 contra Leicester. Hicimos un partido perfecto."},
